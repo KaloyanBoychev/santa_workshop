@@ -1,0 +1,83 @@
+{% from "_macros.html" import icon -%}
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Работилницата на Дядо Коледа{% endblock %}</title>
+
+    {# Шрифтовете са в static/fonts – работят и без интернет #}
+    <link rel="preload" href="{{ url_for('static', filename='fonts/inter-cyrillic-wght-normal.woff2') }}"
+          as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="{{ url_for('static', filename='fonts/lora-cyrillic-wght-normal.woff2') }}"
+          as="font" type="font/woff2" crossorigin>
+    {# ?v=2 кара браузъра да изтегли новия CSS, а не стария от кеша #}
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='2') }}">
+</head>
+<body>
+    {# Менюто: (адрес, текст, иконка, страници, при които линкът е „активен“) #}
+    {% set main_links = [
+        ("main.index", "Начало", "home", ["main.index"]),
+        ("gifts.list_gifts", "Подаръци", "gift", ["gifts.list_gifts"]),
+        ("children.list_children", "Деца", "users",
+            ["children.list_children", "children.detail", "children.letter"]),
+        ("main.report", "Отчет", "clipboard", ["main.report"]),
+    ] %}
+    {% set action_links = [
+        ("gifts.new_gift", "Нов подарък"),
+        ("children.new_child", "Ново дете"),
+    ] %}
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{{ url_for('main.index') }}">
+                <span class="brand-mark">{{ icon("tree") }}</span>
+                <span class="brand-name">Работилницата на Дядо Коледа</span>
+            </a>
+
+            <nav class="nav" aria-label="Основно меню">
+                {% for endpoint, label, icon_name, active_on in main_links %}
+                    <a class="nav-link" href="{{ url_for(endpoint) }}"
+                       {% if request.endpoint in active_on %}aria-current="page"{% endif %}>
+                        {{ icon(icon_name) }}<span>{{ label }}</span>
+                    </a>
+                {% endfor %}
+            </nav>
+
+            <div class="nav-actions">
+                {% for endpoint, label in action_links %}
+                    <a class="nav-action" href="{{ url_for(endpoint) }}"
+                       {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>
+                        {{ icon("plus") }}<span>{{ label }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+    </header>
+
+    <main class="container page">
+        {# Flash съобщенията: category е "success" или "error" #}
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flashes" role="status">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">
+                        {% if category == "error" %}{{ icon("alert-circle") }}{% else %}{{ icon("check-circle") }}{% endif %}
+                        <span>{{ message }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span class="footer-brand">{{ icon("tree") }} Работилницата на Дядо Коледа</span>
+            <span class="footer-note">{{ icon("snowflake") }} Весела Коледа! · Python · Flask · MVC · ООП</span>
+        </div>
+    </footer>
+</body>
+</html>

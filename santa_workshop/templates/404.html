@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block title %}Няма такава страница · Работилницата{% endblock %}
+
+{% block content %}
+<div class="card not-found">
+    <span class="not-found-code">404</span>
+    <h1>Тази страница я няма</h1>
+    <p>Може би елфите са я опаковали по погрешка като подарък.</p>
+    <a class="button" href="{{ url_for('main.index') }}">{{ icon("home") }} Към началото</a>
+</div>
+{% endblock %}

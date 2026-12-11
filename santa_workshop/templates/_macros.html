@@ -1,0 +1,18 @@
+{#
+    Малки помощни „парчета“ HTML, които се повтарят в шаблоните.
+    Използване в шаблон:  {% from "_macros.html" import icon, status %}
+#}
+
+{# SVG иконка от static/icons.svg (напр. icon("gift")) #}
+{% macro icon(name, extra_class="") -%}
+<svg class="icon {{ extra_class }}" aria-hidden="true" focusable="false"><use href="{{ url_for('static', filename='icons.svg') }}#{{ name }}"></use></svg>
+{%- endmacro %}
+
+{# Етикет „добро дете“ / „лошо дете“ #}
+{% macro status(child) -%}
+{% if child.is_nice %}
+<span class="status status-nice">добро дете</span>
+{% else %}
+<span class="status status-naughty">лошо дете</span>
+{% endif %}
+{%- endmacro %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block title %}Нов подарък · Работилницата{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <a class="back-link" href="{{ url_for('gifts.list_gifts') }}">{{ icon("arrow-left") }} Каталог с подаръци</a>
+        <h1>Нов подарък</h1>
+        <p class="page-sub">Изберете вида – ще се покаже полето, което е специфично за него.</p>
+    </div>
+</div>
+
+{# Без JavaScript: полетата за всеки вид се показват с CSS (вж. style.css),
+   когато е избран съответният радио бутон. Затова радио бутоните и блоковете
+   .extra трябва да са „братя“ – директни деца на формата. #}
+<form method="post" class="card form-card gift-form">
+    <div class="field">
+        <label for="name">Име на подаръка</label>
+        <input type="text" id="name" name="name" value="{{ form.get('name', '') }}"
+               placeholder="напр. Дървено конче">
+    </div>
+
+    <div class="field">
+        <label for="price">Цена (€)</label>
+        <input type="text" id="price" name="price" value="{{ form.get('price', '') }}"
+               placeholder="напр. 19.90" inputmode="decimal">
+    </div>
+
+    <p class="field-title">Вид подарък</p>
+
+    <input type="radio" class="type-radio" id="type-toy" name="category" value="Играчка"
+           {% if form.get('category') == 'Играчка' %}checked{% endif %}>
+    <label class="type-option" for="type-toy">{{ icon("blocks") }} Играчка</label>
+
+    <input type="radio" class="type-radio" id="type-book" name="category" value="Книга"
+           {% if form.get('category') == 'Книга' %}checked{% endif %}>
+    <label class="type-option" for="type-book">{{ icon("book") }} Книга</label>
+
+    <input type="radio" class="type-radio" id="type-sweet" name="category" value="Сладкиш"
+           {% if form.get('category') == 'Сладкиш' %}checked{% endif %}>
+    <label class="type-option" for="type-sweet">{{ icon("candy") }} Сладкиш</label>
+
+    <div class="field extra extra-toy">
+        <label for="min_age">Минимална възраст (години)</label>
+        <input type="number" id="min_age" name="min_age" value="{{ form.get('min_age', '') }}">
+    </div>
+
+    <div class="field extra extra-book">
+        <label for="pages">Брой страници</label>
+        <input type="number" id="pages" name="pages" value="{{ form.get('pages', '') }}">
+    </div>
+
+    <div class="field extra extra-sweet">
+        <label for="weight_g">Тегло (грамове)</label>
+        <input type="number" id="weight_g" name="weight_g" value="{{ form.get('weight_g', '') }}">
+    </div>
+
+    <p class="hint extra-none">Изберете вид, за да се покаже полето за него.</p>
+
+    <div class="form-actions">
+        <button type="submit" class="button">{{ icon("gift") }} Добави в каталога</button>
+        <a class="text-link" href="{{ url_for('gifts.list_gifts') }}">Отказ</a>
+    </div>
+</form>
+{% endblock %}

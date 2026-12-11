@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, status %}
+
+{% block title %}Деца · Работилницата{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Децата, които са писали на Дядо Коледа</h1>
+        <p class="page-sub">Точките растат с всяко добро дело и намаляват с всяко лошо.</p>
+    </div>
+    <a class="button" href="{{ url_for('children.new_child') }}">{{ icon("plus") }} Добави дете</a>
+</div>
+
+<div class="table-card">
+    <table>
+        <thead>
+            <tr>
+                <th>Име</th>
+                <th class="num">Възраст</th>
+                <th>Град</th>
+                <th class="num">Точки</th>
+                <th>Статус</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for child in children %}
+            <tr>
+                <td class="strong"><a href="{{ url_for('children.detail', child_id=child.id) }}">{{ child.name }}</a></td>
+                <td class="num">{{ child.age }} г.</td>
+                <td>{{ child.city or "—" }}</td>
+                <td class="num">{{ child.behavior }}</td>
+                <td>{{ status(child) }}</td>
+                <td class="row-action">
+                    <a class="text-link" href="{{ url_for('children.detail', child_id=child.id) }}">Детайли {{ icon("arrow-right") }}</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="empty">Все още няма деца.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

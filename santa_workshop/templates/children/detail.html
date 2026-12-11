@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, status %}
+
+{% block title %}{{ child.name }} · Работилницата{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('children.list_children') }}">{{ icon("arrow-left") }} Към всички деца</a>
+
+<div class="detail-grid">
+    <section class="card profile">
+        <h1>{{ child.name }}</h1>
+        <p class="profile-meta">{{ child.age }} г. · {{ child.city or "—" }}</p>
+
+        <div class="score">
+            <span class="score-label">Поведение</span>
+            <span class="score-value">{{ child.behavior }}</span>
+            <span class="score-unit">точки</span>
+            {{ status(child) }}
+        </div>
+
+        <form method="post" action="{{ url_for('children.deed', child_id=child.id) }}" class="deeds">
+            <button name="type" value="good" class="button">{{ icon("star") }} Добро дело (+1)</button>
+            <button name="type" value="bad" class="button button-danger">{{ icon("minus-circle") }} Лошо дело (−1)</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <h2>{{ icon("mail") }} Писмо до Дядо Коледа</h2>
+        </div>
+        <ul class="wish-list">
+            {% for gift in child.wishes %}
+                <li>
+                    <span class="wish-name">{{ gift.name }}</span>
+                    <span class="wish-desc">{{ gift.describe() }}</span>
+                </li>
+            {% else %}
+                <li class="empty">Все още няма желания.</li>
+            {% endfor %}
+        </ul>
+        <a class="button button-ghost" href="{{ url_for('children.letter', child_id=child.id) }}">{{ icon("pen") }} Напиши писмо</a>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, status %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-text">
+        <p class="eyebrow">{{ icon("snowflake") }} Сезонът на писмата</p>
+        <h1>Хо-хо-хо! Добре дошли в работилницата!</h1>
+        <p class="lead">Тук елфите въвеждат писмата на децата, следят кой е бил добър
+           и кой – не чак толкова, и подготвят подаръците за Коледа.</p>
+        <div class="hero-actions">
+            <a class="button" href="{{ url_for('children.new_child') }}">{{ icon("plus") }} Ново дете</a>
+            <a class="button button-ghost" href="{{ url_for('gifts.new_gift') }}">{{ icon("plus") }} Нов подарък</a>
+        </div>
+    </div>
+
+    <aside class="countdown" aria-live="polite">
+        {% if days_left == 0 %}
+            <span class="countdown-today">Коледа е днес!</span>
+        {% else %}
+            <span class="countdown-label">До Коледа остават</span>
+            <span class="countdown-number">{{ days_left }}</span>
+            <span class="countdown-unit">дни</span>
+        {% endif %}
+        <span class="countdown-foot">{{ icon("tree") }} 25 декември</span>
+    </aside>
+</section>
+
+<section class="tiles" aria-label="Разделите на работилницата">
+    <a class="tile tile-pine" href="{{ url_for('gifts.list_gifts') }}">
+        <span class="tile-icon">{{ icon("gift") }}</span>
+        <span class="tile-title">Каталог с подаръци</span>
+        <span class="tile-text">Всички играчки, книги и сладкиши – с цена и време за изработка.</span>
+        <span class="tile-link">Към каталога {{ icon("arrow-right") }}</span>
+    </a>
+    <a class="tile tile-burgundy" href="{{ url_for('children.list_children') }}">
+        <span class="tile-icon">{{ icon("users") }}</span>
+        <span class="tile-title">Децата и писмата им</span>
+        <span class="tile-text">Кой е бил добър, кой – не чак толкова, и какво пише в писмата.</span>
+        <span class="tile-link">Към децата {{ icon("arrow-right") }}</span>
+    </a>
+    <a class="tile tile-gold" href="{{ url_for('main.report') }}">
+        <span class="tile-icon">{{ icon("clipboard") }}</span>
+        <span class="tile-title">Отчет на работилницата</span>
+        <span class="tile-text">Колко часа работа ни чакат, колко струва всичко и кой получава въглен.</span>
+        <span class="tile-link">Към отчета {{ icon("arrow-right") }}</span>
+    </a>
+</section>
+
+<section class="today">
+    <div class="section-head">
+        <h2>Днес в работилницата</h2>
+    </div>
+
+    <div class="today-grid">
+        <div class="card">
+            <div class="card-head">
+                <h3>{{ icon("mail") }} Последни писма</h3>
+                <a class="text-link" href="{{ url_for('children.list_children') }}">Всички деца {{ icon("arrow-right") }}</a>
+            </div>
+            <ul class="letter-feed">
+                {% for child in summary.recent_letters %}
+                <li>
+                    <a href="{{ url_for('children.detail', child_id=child.id) }}">
+                        <span class="feed-main">
+                            <span class="feed-name">{{ child.name }}</span>
+                            <span class="feed-meta">{{ child.age }} г. · {{ child.city or "—" }}</span>
+                        </span>
+                        <span class="feed-wishes">
+                            {% for gift in child.wishes %}{{ gift.name }}{% if not loop.last %}, {% endif %}{% endfor %}
+                        </span>
+                        {{ status(child) }}
+                    </a>
+                </li>
+                {% else %}
+                <li class="empty">Все още няма писма.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <div class="card stat-card">
+            <dl class="stat-list">
+                <div><dt>Деца</dt><dd>{{ summary.children }}</dd></div>
+                <div><dt>Добри деца</dt><dd class="tone-pine">{{ summary.nice }}</dd></div>
+                <div><dt>Лоши деца</dt><dd class="tone-burgundy">{{ summary.naughty }}</dd></div>
+                <div><dt>Писма</dt><dd>{{ summary.letters }}</dd></div>
+                <div><dt>Подаръци в каталога</dt><dd>{{ summary.gifts }}</dd></div>
+            </dl>
+        </div>
+    </div>
+</section>
+{% endblock %}

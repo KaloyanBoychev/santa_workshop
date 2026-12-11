@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block title %}Отчет · Работилницата{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Отчет на работилницата</h1>
+        <p class="page-sub">Добрите деца получават подаръците от писмото си, а лошите – въглен.</p>
+    </div>
+</div>
+
+{# Всички числа идват готови от workshop.report() – тук само ги показваме. #}
+<section class="report-stats">
+    <div class="card stat-hero">
+        <span class="stat-hero-icon">{{ icon("clock") }}</span>
+        <span class="stat-hero-value">{{ report.total_hours }} ч.</span>
+        <span class="stat-hero-label">общо време за изработка</span>
+    </div>
+    <div class="card stat-hero">
+        <span class="stat-hero-icon">{{ icon("euro") }}</span>
+        <span class="stat-hero-value">{{ "%.2f"|format(report.total_price) }} €</span>
+        <span class="stat-hero-label">обща стойност</span>
+    </div>
+    <div class="card category-counts">
+        <dl class="stat-list stat-list-4">
+            {% for category, count in report.by_category.items() %}
+            <div><dt><span class="dot" data-category="{{ category }}"></span>{{ category }}</dt><dd>{{ count }}</dd></div>
+            {% endfor %}
+        </dl>
+    </div>
+</section>
+
+<div class="two-columns">
+    <section class="card">
+        <div class="card-head">
+            <h2><span class="dot dot-pine"></span>Добри деца ({{ report.nice|length }})</h2>
+        </div>
+        <ul class="people">
+            {% for child in report.nice %}
+                <li><a href="{{ url_for('children.detail', child_id=child.id) }}">{{ child }}</a><span class="num">{{ child.behavior }} т.</span></li>
+            {% else %}
+                <li class="empty">Няма добри деца…</li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="card">
+        <div class="card-head">
+            <h2><span class="dot dot-burgundy"></span>Лоши деца ({{ report.naughty|length }})</h2>
+        </div>
+        <ul class="people">
+            {% for child in report.naughty %}
+                <li><a href="{{ url_for('children.detail', child_id=child.id) }}">{{ child }}</a><span class="num">{{ child.behavior }} т.</span></li>
+            {% else %}
+                <li class="empty">Всички деца са добри!</li>
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+
+<div class="section-head">
+    <h2>Кой какво получава</h2>
+</div>
+<div class="table-card">
+    <table>
+        <thead>
+            <tr><th>Дете</th><th>Подаръци</th></tr>
+        </thead>
+        <tbody>
+            {% for delivery in report.deliveries %}
+            <tr>
+                <td class="strong">{{ delivery.child.name }}</td>
+                <td>
+                    {% for gift in delivery.gifts %}
+                        {# полиморфизъм: describe() работи за всеки вид, дори за въглена #}
+                        <div class="delivery-line"><span class="dot" data-category="{{ gift.category() }}"></span>{{ gift.describe() }}</div>
+                    {% else %}
+                        <span class="empty">Няма желания в писмото.</span>
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

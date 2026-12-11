@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block title %}Подаръци · Работилницата{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Каталог с подаръци</h1>
+        <p class="page-sub">Играчки, книги и сладкиши, които елфите могат да изработят.</p>
+    </div>
+    <a class="button" href="{{ url_for('gifts.new_gift') }}">{{ icon("plus") }} Добави подарък</a>
+</div>
+
+<div class="toolbar">
+    <nav class="segmented" aria-label="Вид">
+        <a class="segment" href="{{ url_for('gifts.list_gifts') }}"
+           {% if not selected %}aria-current="true"{% endif %}>Всички</a>
+        {% for category in categories %}
+            <a class="segment" href="{{ url_for('gifts.list_gifts', category=category) }}"
+               {% if category == selected %}aria-current="true"{% endif %}>{{ category }}</a>
+        {% endfor %}
+    </nav>
+
+    {% if sort_by_price %}
+        <a class="button button-ghost button-small" href="{{ url_for('gifts.list_gifts', category=selected) }}">{{ icon("sort") }} По ред на добавяне</a>
+    {% else %}
+        <a class="button button-ghost button-small" href="{{ url_for('gifts.list_gifts', category=selected, sort='price') }}">{{ icon("sort") }} Сортирай по цена</a>
+    {% endif %}
+</div>
+
+<div class="table-card">
+    <table>
+        <thead>
+            <tr>
+                <th class="num">№</th>
+                <th>Име</th>
+                <th>Вид</th>
+                <th class="num">Цена</th>
+                <th class="num">Време за изработка</th>
+                <th>Описание</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for gift in gifts %}
+            <tr>
+                <td class="num muted">{{ gift.id }}</td>
+                <td class="strong">{{ gift.name }}</td>
+                <td><span class="badge" data-category="{{ gift.category() }}">{{ gift.category() }}</span></td>
+                <td class="num">{{ "%.2f"|format(gift.price) }} €</td>
+                <td class="num">{{ gift.production_time() }} ч.</td>
+                <td class="muted">{{ gift.describe() }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="empty">Няма подаръци от този вид.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

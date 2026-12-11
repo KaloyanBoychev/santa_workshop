@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+
+{% block title %}Ново дете · Работилницата{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <a class="back-link" href="{{ url_for('children.list_children') }}">{{ icon("arrow-left") }} Към всички деца</a>
+        <h1>Ново дете</h1>
+        <p class="page-sub">След като го добавите, детето може да напише писмо до Дядо Коледа.</p>
+    </div>
+</div>
+
+{# Нарочно няма HTML атрибути required/min/max – проверката е в модела Child,
+   за да се види как контролерът хваща ValueError и го показва. #}
+<form method="post" class="card form-card">
+    <div class="field">
+        <label for="name">Име</label>
+        <input type="text" id="name" name="name" value="{{ form.get('name', '') }}"
+               placeholder="напр. Мария">
+    </div>
+
+    <div class="field">
+        <label for="age">Възраст (1 – 14 години)</label>
+        <input type="number" id="age" name="age" value="{{ form.get('age', '') }}">
+    </div>
+
+    <div class="field">
+        <label for="city">Град</label>
+        <input type="text" id="city" name="city" value="{{ form.get('city', '') }}"
+               placeholder="напр. Бургас">
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="button">{{ icon("plus") }} Добави</button>
+        <a class="text-link" href="{{ url_for('children.list_children') }}">Отказ</a>
+    </div>
+</form>
+{% endblock %}
